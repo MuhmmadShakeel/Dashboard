@@ -3,7 +3,7 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import "../../App.css";
 import Chart from "./Chart";
-import Chart1 from "./chart1";
+import Chart1 from "./Chart1";
 import Chart0 from "../Chart0";
 import { useLanguage } from "../LanguageContext";
 
