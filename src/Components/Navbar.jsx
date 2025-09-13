@@ -5,27 +5,28 @@ import { LuUsers } from "react-icons/lu";
 import { FiDollarSign } from "react-icons/fi";
 import { CiShoppingCart } from "react-icons/ci";
 import { LiaBlogSolid } from "react-icons/lia";
+import { useLanguage } from "./LanguageContext"; // ✅ bring in context
 
 function Navbar() {
   const [open, setOpen] = useState(false);
-  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024); // switch at lg breakpoint
+  const [isMobile, setIsMobile] = useState(window.innerWidth < 1024);
   const location = useLocation();
 
-  // Handle window resize
+  // ✅ language context
+  const { t, toggleLanguage } = useLanguage();
+
   useEffect(() => {
     const handleResize = () => {
-      const mobile = window.innerWidth < 1024; // lg breakpoint
+      const mobile = window.innerWidth < 1024;
       setIsMobile(mobile);
       if (!mobile) {
         setOpen(false);
       }
     };
-
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // Close sidebar on route change (mobile only)
   useEffect(() => {
     if (isMobile) setOpen(false);
   }, [location, isMobile]);
@@ -35,7 +36,7 @@ function Navbar() {
       {/* Mobile / Tablet Top Bar */}
       {isMobile && (
         <div className="mobile-top-bar">
-          <h1>Dashboard</h1>
+          <h1>{t("dashboard")}</h1>
           <button
             onClick={() => setOpen(!open)}
             className="menu-toggle"
@@ -48,11 +49,10 @@ function Navbar() {
 
       {/* Sidebar */}
       <div
-        className={`sidebar ${
-          open ? "sidebar-open" : ""
-        } ${isMobile ? "mobile-sidebar" : "desktop-sidebar"}`}
+        className={`sidebar ${open ? "sidebar-open" : ""} ${
+          isMobile ? "mobile-sidebar" : "desktop-sidebar"
+        }`}
       >
-        {/* Sidebar Header (Desktop only) */}
         {!isMobile && (
           <div className="ml-6 mt-3 text-[#155DFC]">
             <h1>
@@ -61,7 +61,6 @@ function Navbar() {
           </div>
         )}
 
-        {/* Navigation Links */}
         <nav className="nav-links mt-8">
           <Link
             to="/overview"
@@ -85,7 +84,7 @@ function Navbar() {
               <line x1="12" x2="12" y1="20" y2="4"></line>
               <line x1="6" x2="6" y1="20" y2="14"></line>
             </svg>
-            <span>Overview</span>
+            <span>{t("overview")}</span>
           </Link>
 
           <Link
@@ -93,7 +92,7 @@ function Navbar() {
             className={`nav-link ${location.pathname === "/cars" ? "active" : ""}`}
           >
             <FaCarSide className="cars-icon" />
-            <span>Cars</span>
+            <span>{t("cars")}</span>
           </Link>
 
           <Link
@@ -101,7 +100,7 @@ function Navbar() {
             className={`nav-link ${location.pathname === "/users" ? "active" : ""}`}
           >
             <LuUsers className="users-icon" />
-            <span>Users</span>
+            <span>{t("users")}</span>
           </Link>
 
           <Link
@@ -109,7 +108,7 @@ function Navbar() {
             className={`nav-link ${location.pathname === "/sales" ? "active" : ""}`}
           >
             <FiDollarSign className="sales-icon" />
-            <span>Sales</span>
+            <span>{t("sales")}</span>
           </Link>
 
           <Link
@@ -117,7 +116,7 @@ function Navbar() {
             className={`nav-link ${location.pathname === "/orders" ? "active" : ""}`}
           >
             <CiShoppingCart className="orders-icon" />
-            <span>Orders</span>
+            <span>{t("orders")}</span>
           </Link>
 
           <Link
@@ -125,46 +124,40 @@ function Navbar() {
             className={`nav-link ${location.pathname === "/blogs" ? "active" : ""}`}
           >
             <LiaBlogSolid className="blogs-icon" />
-            <span>Blogs</span>
+            <span>{t("blogs")}</span>
           </Link>
+
+          {/* ✅ Language Toggle Button */}
+          <button
+            onClick={toggleLanguage}
+            className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-6 py-3 mt-3 
+                       rounded-2xl w-full shadow-md transition-transform duration-300 cursor-pointer
+                       flex items-center justify-center gap-3 hover:scale-105"
+          >
+            {t("toggle")}
+          </button>
         </nav>
       </div>
 
-      {/* Mobile Overlay */}
       {open && isMobile && (
         <div className="mobile-overlay" onClick={() => setOpen(false)}></div>
       )}
 
-      {/* Styles */}
+      {/* ✅ Keep all your same styling here */}
       <style jsx>{`
-        /* -----------------------------------------
-           Global guards (prevent horizontal scroll)
-           ----------------------------------------- */
         :root {
-          --sidebar-w: 240px; /* matches Tailwind lg:ml-60 (15rem) */
+          --sidebar-w: 240px;
         }
-
         html,
         body {
           width: 100%;
-        }
-
-        /* Prevent x-scroll universally; keeps pages stable on laptops */
-        html,
-        body {
           overflow-x: hidden;
         }
-
-        /* Helpful on desktops to avoid layout shifts when vertical scrollbar appears */
         @media (min-width: 1024px) {
           html {
             scrollbar-gutter: stable both-edges;
           }
         }
-
-        /* -----------------------------------------
-           Mobile / Tablet Top Bar
-           ----------------------------------------- */
         .mobile-top-bar {
           display: flex;
           align-items: center;
@@ -179,13 +172,11 @@ function Navbar() {
           z-index: 1000;
           padding: 0 20px;
         }
-
         .mobile-top-bar h1 {
           color: #2563eb;
           font-size: 1.2rem;
           font-weight: 600;
         }
-
         .menu-toggle {
           width: 40px;
           height: 40px;
@@ -199,10 +190,6 @@ function Navbar() {
           color: #2563eb;
           font-size: 1.2rem;
         }
-
-        /* -----------------------------------------
-           Sidebar
-           ----------------------------------------- */
         .sidebar {
           background: white;
           box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
@@ -214,49 +201,27 @@ function Navbar() {
           left: 0;
           top: 0;
           overflow-y: auto;
-          overflow-x: hidden; /* prevent any x overflow from nav items */
+          overflow-x: hidden;
           will-change: transform;
         }
-
-        /* ✅ Fixed, consistent desktop width to match lg:ml-60 pages */
         .desktop-sidebar {
           width: var(--sidebar-w);
         }
-
-        /* Mobile drawer width */
         .mobile-sidebar {
           width: 260px;
           transform: translateX(-100%);
           transition: transform 0.3s ease;
-          padding-top: 60px; /* fixes hidden Overview under mobile top bar */
+          padding-top: 60px;
         }
-
         .sidebar-open {
           transform: translateX(0);
         }
-
-        .sidebar-header {
-          padding: 20px;
-          border-bottom: 1px solid #e2e8f0;
-          margin-bottom: 15px;
-        }
-
-        .sidebar-header h1 {
-          color: #2563eb;
-          font-size: 1.5rem;
-          font-weight: 600;
-          display: flex;
-          align-items: center;
-          gap: 10px;
-        }
-
         .nav-links {
           display: flex;
           flex-direction: column;
           gap: 8px;
           padding: 0 15px 20px;
         }
-
         .nav-link {
           display: flex;
           align-items: center;
@@ -266,21 +231,17 @@ function Navbar() {
           text-decoration: none;
           font-weight: 500;
           transition: all 0.3s ease;
-          white-space: nowrap;      /* keep items in one line */
-          overflow: hidden;         /* no spill */
-          text-overflow: ellipsis;  /* truncate long text safely */
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
         }
-
-        /* Text always blue */
         .nav-link span {
           color: #2563eb;
         }
-
         .nav-link:hover,
         .nav-link.active {
-          background: #f1f5f9; /* Gray background */
+          background: #f1f5f9;
         }
-
         .nav-link svg,
         .nav-link i {
           font-size: 1.2rem;
@@ -288,8 +249,6 @@ function Navbar() {
           min-width: 24px;
           text-align: center;
         }
-
-        /* Custom icon colors */
         .overview-icon {
           color: #2563eb;
         }
@@ -308,8 +267,6 @@ function Navbar() {
         .blogs-icon {
           color: #6366f1;
         }
-
-        /* Mobile Overlay */
         .mobile-overlay {
           position: fixed;
           top: 0;
@@ -319,8 +276,6 @@ function Navbar() {
           background: rgba(0, 0, 0, 0.5);
           z-index: 150;
         }
-
-        /* Hide mobile top bar on desktop */
         @media (min-width: 1024px) {
           .mobile-top-bar {
             display: none;

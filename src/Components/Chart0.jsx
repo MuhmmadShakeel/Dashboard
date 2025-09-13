@@ -7,25 +7,38 @@ import {
   Legend,
   ArcElement,
 } from "chart.js";
+import { useLanguage } from "./LanguageContext"; // ✅ fixed import
 
 // Register chart.js components
 ChartJS.register(Title, Tooltip, Legend, ArcElement);
 
 function Chart0() {
+  const { language } = useLanguage(); // ✅ get current language
+
+  // ✅ Translations
+  const translations = {
+    en: {
+      title: "Cars Distribution",
+      labels: ["Honda City", "Honda Civic", "Prado", "Lamborghini", "Bugatti"],
+      tooltip: "%", // tooltip suffix
+    },
+    ar: {
+      title: "توزيع السيارات",
+      labels: ["هوندا سيتي", "هوندا سيفيك", "برادو", "لامبورغيني", "بوجاتي"],
+      tooltip: "%", // Arabic % stays same
+    },
+  };
+
+  const t = translations[language] || translations.en;
+
   // Chart Data
   const carData = {
-    labels: ["Honda City", "Honda Civic", "Prado", "Lamborghini", "Bugatti"],
+    labels: t.labels, // ✅ translated labels
     datasets: [
       {
-        label: "Car Distribution",
+        label: t.title,
         data: [20, 20, 20, 20, 20],
-        backgroundColor: [
-          "#6366F1", // Blue
-          "#8B5CF6", // Purple
-          "#EC4899", // Pink
-          "#10B981", // Green
-          "#F59E0B", // Orange
-        ],
+        backgroundColor: ["#6366F1", "#8B5CF6", "#EC4899", "#10B981", "#F59E0B"],
         borderColor: "#ffffff",
         borderWidth: 2,
         hoverOffset: 10,
@@ -33,14 +46,14 @@ function Chart0() {
     ],
   };
 
-  // Custom plugin to adjust legend position
+  // Custom plugin for legend spacing
   const legendPositionPlugin = {
     id: "legendPosition",
     beforeInit(chart) {
       const originalFit = chart.legend.fit;
       chart.legend.fit = function fit() {
         originalFit.bind(chart.legend)();
-        this.height += 40; // Add extra space for legend
+        this.height += 40;
       };
     },
   };
@@ -49,32 +62,20 @@ function Chart0() {
   const carOptions = {
     responsive: true,
     maintainAspectRatio: false,
-    layout: {
-      padding: { top: 20, bottom: 20 },
-    },
-    animation: {
-      animateRotate: true,
-      animateScale: true,
-      duration: 1500,
-      easing: "easeOutQuart",
-    },
+    layout: { padding: { top: 20, bottom: 20 } },
+    animation: { animateRotate: true, animateScale: true, duration: 1500, easing: "easeOutQuart" },
     plugins: {
       legend: {
         position: "bottom",
         align: "center",
         labels: {
-          color: (ctx) =>
-            ctx.chart.data.datasets[0].backgroundColor[ctx.index],
+          color: (ctx) => ctx.chart.data.datasets[0].backgroundColor[ctx.index],
           usePointStyle: true,
           pointStyle: "rect",
           boxWidth: 12,
           boxHeight: 12,
           padding: 12,
-          font: {
-            size: 13,
-            weight: "bold",
-            family: "'Inter', sans-serif",
-          },
+          font: { size: 13, weight: "bold", family: "'Inter', sans-serif" },
           generateLabels: (chart) =>
             chart.data.labels.map((label, i) => ({
               text: label,
@@ -88,33 +89,26 @@ function Chart0() {
       },
       tooltip: {
         callbacks: {
-          label: (ctx) => `${ctx.label}: ${ctx.raw}%`,
+          label: (ctx) => `${ctx.label}: ${ctx.raw}${t.tooltip}`, // ✅ translated tooltip
         },
       },
     },
-    elements: {
-      arc: {
-        borderWidth: 2,
-        borderColor: "#ffffff",
-      },
-    },
+    elements: { arc: { borderWidth: 2, borderColor: "#ffffff" } },
   };
 
   return (
-    <div className="w-full flex justify-center">
-      <div className="w-full max-w-[450px] min-h-[300px] sm:min-h-[400px] md:min-h-[500px] 
-        border border-blue-600 rounded-2xl p-4 bg-white shadow-lg mx-auto">
-        
-        <h1 className="font-medium text-base sm:text-lg lg:text-xl text-[#1447E6] mb-4 text-left">
-          Cars Distribution
+    <div className="w-full flex justify-center lg:h-[500px]">
+      <div
+        className={`w-full max-w-[450px] min-h-[300px] sm:min-h-[400px] md:min-h-[500px] 
+          border border-blue-600 rounded-2xl p-4 bg-white shadow-lg mx-auto
+          ${language === "ar" ? "rtl text-right" : "ltr text-left"}`}
+      >
+        <h1 className="font-medium text-base sm:text-lg lg:text-xl text-[#1447E6] mb-4">
+          {t.title}
         </h1>
-        
+
         <div className="relative min-h-[220px] sm:min-h-[280px] md:min-h-[350px]">
-          <Pie
-            data={carData}
-            options={carOptions}
-            plugins={[legendPositionPlugin]}
-          />
+          <Pie data={carData} options={carOptions} plugins={[legendPositionPlugin]} />
         </div>
       </div>
     </div>

@@ -1,11 +1,14 @@
 import React, { useEffect } from "react";
 import AOS from "aos";
 import "aos/dist/aos.css";
-import AddCar from "./AddCar";
-import Chart from "../Overview/Chart";
-import Chart0 from "../Chart0";
+import AddCar from "./AddCar";            // inside Cars/
+import Chart from "../Overview/Chart";    // Overview folder
+import Chart0 from "../Chart0";           // Components folder
+import { useLanguage } from "../LanguageContext"; // fixed path
 
 function Car() {
+  const { language } = useLanguage(); // get current language
+
   useEffect(() => {
     AOS.init({
       duration: 800,
@@ -13,6 +16,13 @@ function Car() {
       once: false,
     });
   }, []);
+
+  // Convert numbers to Arabic numerals if language is Arabic
+  const toArabicNumbers = (num) => {
+    if (language !== "ar") return num;
+    const arabicDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+    return num.toString().replace(/\d/g, (d) => arabicDigits[d]);
+  };
 
   // SVG Icons
   const icons = [
@@ -42,10 +52,10 @@ function Car() {
   ];
 
   const cards = [
-    { title: "Total Cars", amount: "5" },
-    { title: "Top Selling", amount: "0" },
-    { title: "Low Stock", amount: "0" },
-    { title: "Total Revenue", amount: "$34,000" },
+    { title: language === "ar" ? "إجمالي السيارات" : "Total Cars", amount: toArabicNumbers(5) },
+    { title: language === "ar" ? "الأكثر مبيعاً" : "Top Selling", amount: toArabicNumbers(0) },
+    { title: language === "ar" ? "المخزون المنخفض" : "Low Stock", amount: toArabicNumbers(0) },
+    { title: language === "ar" ? "إجمالي الإيرادات" : "Total Revenue", amount: language === "ar" ? `\$${toArabicNumbers(34000)}` : "$34,000" },
   ];
 
   return (
@@ -54,28 +64,29 @@ function Car() {
       {/* Mobile Nav */}
       <nav className="lg:hidden relative top-10 left-0 right-0 z-50 
             bg-white border-b border-blue-400 py-3 shadow-sm">
-            <div className="text-[#0000FF] font-semibold text-xl sm:text-2xl text-center d-flex justify-content-center align-items-center">
-              Car
-            </div>
-          </nav>
+        <div className="text-[#0000FF] font-semibold text-xl sm:text-2xl text-center d-flex justify-content-center align-items-center">
+          {language === "ar" ? "السيارات" : "Car"}
+        </div>
+      </nav>
 
-      {/* Desktop Nav (aligned with sidebar layout) */}
-      <nav className="hidden lg:block w-full  z-40 border-b border-blue-400  mb-8 absolute top-0
-            py-3 left-57">
-        <div className="text-[#0000FF] font-semibold ml-5 text-2xl">Cars</div>
+      {/* Desktop Nav */}
+      <nav className="hidden lg:block w-full z-40 border-b border-blue-400 mb-8 absolute top-0 py-3 left-57">
+        <div className="text-[#0000FF] font-semibold ml-5 text-2xl">
+          {language === "ar" ? "السيارات" : "Cars"}
+        </div>
       </nav>
 
       {/* Cards */}
-     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14 sm:gap-6 w-full">
-  {cards.map((card, index) => (
-     <div
-          key={index}
-          data-aos="fade-up"
-          className="border border-[#155DFC] rounded-2xl p-4 flex flex-col justify-between
-            shadow-lg bg-white h-[100px] sm:h-[120px] w-full sm:max-w-[250px]
-            ease-in-out cursor-pointer
-            hover:-translate-y-1 hover:transition-all duration-500 hover:shadow-2xl"
-        >
+      <div className="w-full max-w-[1200px] mx-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mt-14 sm:gap-6">
+        {cards.map((card, index) => (
+          <div
+            key={index}
+            data-aos="fade-up"
+            className="border border-[#155DFC] rounded-2xl p-4 flex flex-col justify-between
+              shadow-lg bg-white h-[100px] sm:h-[120px] w-full sm:max-w-[250px]
+              ease-in-out cursor-pointer
+              hover:-translate-y-1 hover:transition-all duration-500 hover:shadow-2xl"
+          >
             <div className="flex items-center space-x-2">
               {icons[index]}
               <span className="text-[#2367FC] font-medium text-sm">
@@ -90,7 +101,7 @@ function Car() {
       </div>
 
       {/* Add Car Section */}
-      <div className="mt-10 mb-8">
+      <div className="mt-10 mb-8 lg:ml-[-25px]">
         <AddCar />
       </div>
 

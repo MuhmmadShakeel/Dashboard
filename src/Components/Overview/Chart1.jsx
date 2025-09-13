@@ -9,38 +9,56 @@ import {
   Legend,
 } from "chart.js";
 import { Bar } from "react-chartjs-2";
+import { useLanguage } from "../LanguageContext"; // ✅ updated path
 
-// ✅ Register chart components
+// Register chart components
 ChartJS.register(CategoryScale, LinearScale, BarElement, Title, Tooltip, Legend);
 
 const Chart1 = () => {
+  const { language } = useLanguage();
   const chartRef = useRef(null);
-  const [barThickness, setBarThickness] = useState(250); // default for desktop
+  const [barThickness, setBarThickness] = useState(250);
 
-  // ✅ Responsive bar thickness
   useEffect(() => {
     const handleResize = () => {
-      if (window.innerWidth < 640) {
-        setBarThickness(80); // mobile (small to avoid overlap)
-      } else if (window.innerWidth < 1024) {
-        setBarThickness(150); // tablet
-      } else {
-        setBarThickness(250); // desktop
-      }
+      if (window.innerWidth < 640) setBarThickness(80);
+      else if (window.innerWidth < 1024) setBarThickness(150);
+      else setBarThickness(250);
     };
-
     handleResize();
     window.addEventListener("resize", handleResize);
     return () => window.removeEventListener("resize", handleResize);
   }, []);
 
-  // ✅ Real sales values
+  // Translations
+  const translations = {
+    en: {
+      title: "Sales by Platform",
+      labels: ["Website", "Mobile App"],
+      tooltipPrefix: "$",
+      ySuffix: "k",
+    },
+    ar: {
+      title: "المبيعات حسب المنصة",
+      labels: ["الموقع الإلكتروني", "تطبيق الجوال"],
+      tooltipPrefix: "$",
+      ySuffix: "ألف",
+    },
+  };
+
+  const t = translations[language] || translations.en;
+
+  const numberInArabic = (num) => {
+    const arabicDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+    return num.toString().split("").map(d => arabicDigits[d] ?? d).join("");
+  };
+
   const data = {
-    labels: ["Website", "Mobile App"],
+    labels: t.labels,
     datasets: [
       {
-        label: "Sales",
-        data: [45000, 30000], // ✅ real values
+        label: t.title,
+        data: [45000, 30000],
         backgroundColor: ["#8B5CF6", "#6366F1"],
         borderWidth: 0,
         barThickness: barThickness,
@@ -49,57 +67,53 @@ const Chart1 = () => {
     ],
   };
 
-  // ✅ Proper scaling for $ values
   const options = {
     responsive: true,
     maintainAspectRatio: false,
     plugins: {
-      legend: {
-        display: false, // hide legend (optional)
-      },
+      legend: { display: false },
       tooltip: {
         callbacks: {
-          label: (context) => `$${context.raw.toLocaleString()}`, // show exact $ value
+          label: (context) => {
+            const value = context.raw;
+            if (language === "ar") {
+              return `${t.tooltipPrefix}${numberInArabic(value / 1000)} ${t.ySuffix}`;
+            }
+            return `${t.tooltipPrefix}${(value / 1000).toFixed(0)}${t.ySuffix}`;
+          },
         },
       },
     },
     scales: {
       x: {
-        grid: {
-          display: false, // remove vertical grid lines
-        },
+        grid: { display: false },
         ticks: {
           color: "#6B7280",
-          font: {
-            size: 14,
-            weight: "bold",
-          },
+          font: { size: 14, weight: "bold" },
         },
       },
       y: {
         beginAtZero: true,
-        max: 50000, // ✅ scale fits your values
+        max: 50000,
         ticks: {
           stepSize: 10000,
-          callback: (value) => `$${(value / 1000).toFixed(0)}k`, // show in $k
           color: "#6B7280",
-          font: {
-            size: 12,
+          font: { size: 12 },
+          callback: (value) => {
+            if (language === "ar") {
+              return `$${numberInArabic(value / 1000)} ${t.ySuffix}`;
+            }
+            return `$${(value / 1000).toFixed(0)}${t.ySuffix}`;
           },
         },
-        grid: {
-          color: "#E5E7EB",
-          drawBorder: false,
-        },
+        grid: { color: "#E5E7EB", drawBorder: false },
       },
     },
   };
 
   return (
-    <div className="bg-white shadow-lg rounded-2xl p-4 sm:p-6 w-full h-[400px]">
-      <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">
-        Sales by Platform
-      </h2>
+    <div className={`bg-white shadow-lg rounded-2xl p-4 sm:p-6 w-full h-[400px] border border-blue-600 ${language === "ar" ? "rtl text-right" : "ltr text-left"}`}>
+      <h2 className="text-lg sm:text-xl font-semibold text-gray-800 mb-4">{t.title}</h2>
       <div className="w-full h-full">
         <Bar ref={chartRef} data={data} options={options} />
       </div>

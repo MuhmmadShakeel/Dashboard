@@ -5,24 +5,71 @@ import Button from "./Button";
 import men from "../../Components/Images/men.jpg";
 import web from "../../Components/Images/web.jpg";
 import car from "../../Components/Images/car.jpg";
+import { useLanguage } from "../LanguageContext"; // ✅ hook for language toggle
+
+// ✅ VIP Modal Component (Fixed 400x400)
+const Modal = ({ children, onClose }) => {
+  return (
+    <div className="fixed inset-0 flex items-center justify-center z-50">
+      {/* Transparent background with blur */}
+      <div
+        className="absolute inset-0 bg-[#5b5b5b4d]"
+        onClick={onClose}
+      ></div>
+
+      {/* Modal Content (fixed 400px × 400px) */}
+      <div
+        className="relative bg-white rounded-2xl shadow-2xl p-6 z-10 
+        w-[400px] h-[400px] flex flex-col overflow-y-auto animate-scaleUp"
+      >
+        {children}
+      </div>
+    </div>
+  );
+};
+
+// ✅ Smooth animation
+const styles = `
+@keyframes scaleUp {
+  from { transform: scale(0.85); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+.animate-scaleUp {
+  animation: scaleUp 0.3s ease-out;
+}
+`;
 
 const Blogs = () => {
+  const { language } = useLanguage();
+
   const [blogs, setBlogs] = useState([
     {
       id: 1,
-      title: "Add Blog",
+      title: { en: "Add Blog", ar: "إضافة مدونة" },
+      description: {
+        en: "This blog explains how to add a new blog post.",
+        ar: "توضح هذه المدونة كيفية إضافة منشور جديد.",
+      },
       author: "Charles Babbage",
       image: men,
     },
     {
       id: 2,
-      title: "Website Development",
+      title: { en: "Website Development", ar: "تطوير المواقع" },
+      description: {
+        en: "Insights on modern website development practices.",
+        ar: "رؤى حول ممارسات تطوير المواقع الحديثة.",
+      },
       author: "Muhammad Shakeel",
       image: web,
     },
     {
       id: 3,
-      title: "Your Journey Starts Here",
+      title: { en: "Your Journey Starts Here", ar: "رحلتك تبدأ من هنا" },
+      description: {
+        en: "Motivational insights to begin your journey.",
+        ar: "رؤى تحفيزية لبدء رحلتك.",
+      },
       author: "Muhammad Shakeel",
       image: car,
     },
@@ -31,11 +78,51 @@ const Blogs = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingBlogId, setEditingBlogId] = useState(null);
   const [formData, setFormData] = useState({
-    title: "",
-    description: "",
+    title: { en: "", ar: "" },
+    description: { en: "", ar: "" },
     author: "",
     image: "",
   });
+
+  // ✅ English & Arabic labels
+  const labels = {
+    en: {
+      blogs: "Blogs",
+      totalBlogs: "Total Blogs",
+      addBlog: "Add Blog",
+      editBlog: "Edit Blog",
+      addNewBlog: "Add New Blog",
+      updateBlog: "Update Blog",
+      cancel: "Cancel",
+      save: "Save",
+      title: "Title",
+      description: "Description",
+      author: "Author",
+      imageUrl: "Image URL (optional)",
+      sectionTitle: "Blog Administration Section",
+      noBlogs: 'No blogs found. Click "Add Blog" to create your first blog post.',
+      update: "Update",
+      delete: "Delete",
+    },
+    ar: {
+      blogs: "المدونات",
+      totalBlogs: "إجمالي المدونات",
+      addBlog: "إضافة مدونة",
+      editBlog: "تعديل مدونة",
+      addNewBlog: "إضافة مدونة جديدة",
+      updateBlog: "تحديث مدونة",
+      cancel: "إلغاء",
+      save: "حفظ",
+      title: "العنوان",
+      description: "الوصف",
+      author: "المؤلف",
+      imageUrl: "رابط الصورة (اختياري)",
+      sectionTitle: "قسم إدارة المدونات",
+      noBlogs: "لم يتم العثور على مدونات. اضغط على إضافة مدونة لإنشاء أول منشور.",
+      update: "تحديث",
+      delete: "حذف",
+    },
+  };
 
   // Initialize AOS
   useEffect(() => {
@@ -47,27 +134,32 @@ const Blogs = () => {
   }, []);
 
   // Handle input
-  const handleInputChange = (e) => {
-    const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+  const handleInputChange = (e, field, lang) => {
+    const { value } = e.target;
+    if (field === "title" || field === "description") {
+      setFormData((prev) => ({
+        ...prev,
+        [field]: { ...prev[field], [lang]: value },
+      }));
+    } else {
+      setFormData((prev) => ({ ...prev, [field]: value }));
+    }
   };
 
   // Add or Update blog
   const handleSave = () => {
-    if (!formData.title || !formData.description || !formData.author) {
+    if (!formData.title.en || !formData.description.en || !formData.author) {
       alert("Please fill in all required fields.");
       return;
     }
 
     if (editingBlogId) {
-      // update
       setBlogs((prev) =>
         prev.map((b) =>
           b.id === editingBlogId ? { ...formData, id: editingBlogId } : b
         )
       );
     } else {
-      // add
       setBlogs((prev) => [
         ...prev,
         {
@@ -80,7 +172,6 @@ const Blogs = () => {
       ]);
     }
 
-    // reset
     handleCancel();
   };
 
@@ -105,22 +196,35 @@ const Blogs = () => {
 
   // Cancel
   const handleCancel = () => {
-    setFormData({ title: "", description: "", author: "", image: "" });
+    setFormData({
+      title: { en: "", ar: "" },
+      description: { en: "", ar: "" },
+      author: "",
+      image: "",
+    });
     setEditingBlogId(null);
     setShowForm(false);
   };
 
   return (
-    <div className="w-full px-4 sm:px-6 md:px-8 lg:ml-60 md:ml-0 lg:px-10 py-4">
+    <div
+      className="w-full px-4 sm:px-6 md:px-8 lg:ml-60 md:ml-0 lg:px-10 py-4"
+      dir={language === "ar" ? "rtl" : "ltr"} // ✅ RTL for Arabic
+    >
+      {/* Inject animation styles */}
+      <style>{styles}</style>
+
       {/* Nav */}
       <nav className="lg:hidden relative top-10 left-0 right-0 z-50 bg-white border-b border-blue-400 py-3 shadow-sm">
         <div className="text-[#0000FF] font-semibold text-xl sm:text-2xl text-center">
-          Blogs
+          {labels[language].blogs}
         </div>
       </nav>
 
       <nav className="hidden lg:block w-full border-b border-blue-400 absolute top-0 py-3 left-57 shadow-sm bg-white">
-        <div className="text-[#0000FF] font-semibold ml-5 text-2xl">Blogs</div>
+        <div className="text-[#0000FF] font-semibold ml-5 text-2xl">
+          {labels[language].blogs}
+        </div>
       </nav>
 
       <div className="max-w-7xl mx-auto px-4 pt-24 pb-10 w-full">
@@ -148,7 +252,9 @@ const Blogs = () => {
           </svg>
 
           <div>
-            <h1 className="text-xl font-semibold text-[#0000FF]">Total Blogs</h1>
+            <h1 className="text-xl font-semibold text-[#0000FF]">
+              {labels[language].totalBlogs}
+            </h1>
             <p className="text-2xl font-bold text-[#0000FF]">{blogs.length}</p>
           </div>
         </div>
@@ -156,85 +262,94 @@ const Blogs = () => {
         {/* Add Button */}
         <div className="mt-6">
           <Button
-            text={editingBlogId ? "Edit Blog" : "Add Blog"}
+            text={
+              editingBlogId ? labels[language].editBlog : labels[language].addBlog
+            }
             bgHover="black"
             textHover="white"
             onClick={() => {
               setShowForm(true);
               setEditingBlogId(null);
-              setFormData({ title: "", description: "", author: "", image: "" });
+              setFormData({
+                title: { en: "", ar: "" },
+                description: { en: "", ar: "" },
+                author: "",
+                image: "",
+              });
             }}
           />
         </div>
 
-        {/* Blog Form */}
+        {/* Blog Form inside Modal */}
         {showForm && (
-          <div className="bg-white rounded-xl shadow-md p-6 my-8 border border-blue-100">
-            <h2 className="text-xl font-bold text-gray-800 mb-6">
-              {editingBlogId ? "Update Blog" : "Add New Blog"}
+          <Modal onClose={handleCancel}>
+            <h2 className="text-lg font-bold text-gray-800 mb-4">
+              {editingBlogId
+                ? labels[language].updateBlog
+                : labels[language].addNewBlog}
             </h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Title
-                </label>
-                <input
-                  type="text"
-                  name="title"
-                  value={formData.title}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter blog title"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Author
-                </label>
-                <input
-                  type="text"
-                  name="author"
-                  value={formData.author}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter author name"
-                />
-              </div>
-            
-              <div className="md:col-span-2">
-                <label className="block text-sm font-medium text-gray-700 mb-1">
-                  Image URL (optional)
-                </label>
-                <input
-                  type="text"
-                  name="image"
-                  value={formData.image}
-                  onChange={handleInputChange}
-                  className="w-full px-4 py-2 border rounded-lg focus:ring-blue-500 focus:border-blue-500"
-                  placeholder="Enter image URL"
-                />
-              </div>
+            <div className="flex-1 overflow-y-auto space-y-3">
+              <input
+                type="text"
+                value={formData.title.en}
+                onChange={(e) => handleInputChange(e, "title", "en")}
+                className="w-full px-3 py-2 border rounded-lg text-sm"
+                placeholder="Title (EN)"
+              />
+              <input
+                type="text"
+                value={formData.title.ar}
+                onChange={(e) => handleInputChange(e, "title", "ar")}
+                className="w-full px-3 py-2 border rounded-lg text-sm"
+                placeholder="العنوان (AR)"
+              />
+              <textarea
+                value={formData.description.en}
+                onChange={(e) => handleInputChange(e, "description", "en")}
+                className="w-full px-3 py-2 border rounded-lg text-sm"
+                placeholder="Description (EN)"
+              />
+              <textarea
+                value={formData.description.ar}
+                onChange={(e) => handleInputChange(e, "description", "ar")}
+                className="w-full px-3 py-2 border rounded-lg text-sm"
+                placeholder="الوصف (AR)"
+              />
+              <input
+                type="text"
+                value={formData.author}
+                onChange={(e) => handleInputChange(e, "author")}
+                className="w-full px-3 py-2 border rounded-lg text-sm"
+                placeholder={labels[language].author}
+              />
+              <input
+                type="text"
+                value={formData.image}
+                onChange={(e) => handleInputChange(e, "image")}
+                className="w-full px-3 py-2 border rounded-lg text-sm"
+                placeholder={labels[language].imageUrl}
+              />
             </div>
-            <div className="mt-6 flex justify-end gap-4">
+            <div className="mt-4 flex justify-end gap-3">
               <button
                 onClick={handleCancel}
-                className="px-6 py-2 rounded-lg border border-gray-400 text-gray-700 hover:bg-gray-100"
+                className="px-4 py-2 rounded-lg border border-gray-300 text-gray-700 text-sm hover:bg-gray-100"
               >
-                Cancel
+                {labels[language].cancel}
               </button>
               <button
                 onClick={handleSave}
-                className="px-6 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
+                className="px-4 py-2 rounded-lg bg-blue-600 text-white text-sm hover:bg-blue-700"
               >
-                Save
+                {labels[language].save}
               </button>
             </div>
-          </div>
+          </Modal>
         )}
 
         {/* Blog Cards */}
         <h1 className="font-bold text-3xl text-center text-[#1447E6] mb-6">
-          Blog Administration Section
+          {labels[language].sectionTitle}
         </h1>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -246,28 +361,31 @@ const Blogs = () => {
               >
                 <img
                   src={blog.image}
-                  alt={blog.title}
+                  alt={blog.title[language]}
                   className="w-full h-48 object-cover rounded-t-xl"
                 />
                 <div className="p-6">
                   <h3 className="text-lg font-bold text-[#155DFC]">
-                    {blog.title}
+                    {blog.title[language]}
                   </h3>
+                  <p className="text-sm text-gray-600 mt-2">
+                    {blog.description[language]}
+                  </p>
                   <p className="text-sm text-gray-500 mt-2">
-                    By {blog.author}
+                    {language === "ar" ? "بواسطة" : "By"} {blog.author}
                   </p>
                   <div className="mt-4 flex gap-4">
                     <button
                       onClick={() => handleEdit(blog)}
                       className="px-4 py-2 bg-[#155DFC] text-white rounded-lg cursor-pointer hover:bg-blue-700"
                     >
-                      Update
+                      {labels[language].update}
                     </button>
                     <button
                       onClick={() => handleDelete(blog.id)}
                       className="px-4 py-2 bg-[#E7000B] text-white rounded-lg cursor-pointer hover:bg-red-700"
                     >
-                      Delete
+                      {labels[language].delete}
                     </button>
                   </div>
                 </div>
@@ -275,7 +393,7 @@ const Blogs = () => {
             ))
           ) : (
             <div className="p-6 text-center text-gray-500 col-span-3">
-              No blogs found. Click "Add Blog" to create your first blog post.
+              {labels[language].noBlogs}
             </div>
           )}
         </div>

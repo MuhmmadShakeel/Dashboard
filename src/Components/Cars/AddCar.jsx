@@ -1,12 +1,17 @@
 import React, { useState } from "react";
 import { FiEdit, FiTrash2 } from "react-icons/fi";
+import { useLanguage } from "../LanguageContext"; // ✅ fixed import path
 
 function AddCar() {
+  const { language } = useLanguage(); // get current language
+
   const [cars, setCars] = useState([
     {
       id: 1,
       name: "Honda City",
+      nameAr: "هوندا سيتي",
       category: "Sedan",
+      categoryAr: "سيدان",
       price: 1500,
       passengers: 4,
       img: "https://images.pexels.com/photos/1149831/pexels-photo-1149831.jpeg?auto=compress&cs=tinysrgb&h=60",
@@ -14,7 +19,9 @@ function AddCar() {
     {
       id: 2,
       name: "Honda Civic",
+      nameAr: "هوندا سيفيك",
       category: "Sedan",
+      categoryAr: "سيدان",
       price: 2000,
       passengers: 4,
       img: "https://images.pexels.com/photos/170811/pexels-photo-170811.jpeg?auto=compress&cs=tinysrgb&h=60",
@@ -25,13 +32,22 @@ function AddCar() {
   const [editingCar, setEditingCar] = useState(null);
   const [newCar, setNewCar] = useState({
     name: "",
+    nameAr: "",
     category: "",
+    categoryAr: "",
     price: "",
     passengers: "",
     img: "",
   });
 
   const [searchQuery, setSearchQuery] = useState("");
+
+  // Convert numbers to Arabic numerals if language is Arabic
+  const toArabicNumbers = (num) => {
+    if (language !== "ar") return num;
+    const arabicDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+    return num.toString().replace(/\d/g, (d) => arabicDigits[d]);
+  };
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -40,7 +56,7 @@ function AddCar() {
 
   const handleSave = () => {
     if (!newCar.name || !newCar.category || !newCar.price || !newCar.passengers || !newCar.img) {
-      alert("Please fill in all fields.");
+      alert(language === "ar" ? "يرجى ملء جميع الحقول." : "Please fill in all fields.");
       return;
     }
 
@@ -67,7 +83,7 @@ function AddCar() {
       setCars([...cars, carToAdd]);
     }
 
-    setNewCar({ name: "", category: "", price: "", passengers: "", img: "" });
+    setNewCar({ name: "", nameAr: "", category: "", categoryAr: "", price: "", passengers: "", img: "" });
     setEditingCar(null);
     setShowForm(false);
   };
@@ -75,7 +91,9 @@ function AddCar() {
   const handleEdit = (car) => {
     setNewCar({
       name: car.name,
+      nameAr: car.nameAr || "",
       category: car.category,
+      categoryAr: car.categoryAr || "",
       price: car.price,
       passengers: car.passengers,
       img: car.img,
@@ -85,14 +103,14 @@ function AddCar() {
   };
 
   const handleDelete = (id) => {
-    if (window.confirm("Are you sure you want to delete this car?")) {
+    if (window.confirm(language === "ar" ? "هل أنت متأكد من حذف هذه السيارة؟" : "Are you sure you want to delete this car?")) {
       setCars(cars.filter((car) => car.id !== id));
     }
   };
 
   const sortedCars = [...cars].sort((a, b) => {
-    const aMatch = a.name.toLowerCase().includes(searchQuery.toLowerCase());
-    const bMatch = b.name.toLowerCase().includes(searchQuery.toLowerCase());
+    const aMatch = a.name.toLowerCase().includes(searchQuery.toLowerCase()) || (a.nameAr && a.nameAr.includes(searchQuery));
+    const bMatch = b.name.toLowerCase().includes(searchQuery.toLowerCase()) || (b.nameAr && b.nameAr.includes(searchQuery));
     if (aMatch && !bMatch) return -1;
     if (!aMatch && bMatch) return 1;
     return 0;
@@ -100,26 +118,23 @@ function AddCar() {
 
   return (
     <>
-      {/* Main container centered with fixed width */}
-      <div className="px-4 sm:px-8 mt-10 w-full max-w-[1200px] mx-auto">
-        {/* Add Button */}
+      <div className="lg:w-[970px] mx-auto px-4 sm:px-6 mt-10">
         <button
           onClick={() => {
             setShowForm(true);
             setEditingCar(null);
-            setNewCar({ name: "", category: "", price: "", passengers: "", img: "" });
+            setNewCar({ name: "", nameAr: "", category: "", categoryAr: "", price: "", passengers: "", img: "" });
           }}
           className="bg-blue-600 hover:bg-blue-700 text-white font-medium px-4 py-2 mt-2 rounded-2xl w-full sm:w-auto shadow-md transition-all duration-300 flex items-center justify-center sm:justify-start gap-2"
         >
-          <span className="text-lg">+</span> Add Services
+          <span className="text-lg">+</span> {language === "ar" ? "إضافة سيارة" : "Add Services"}
         </button>
 
-        {/* Cars List */}
         <div className="w-full border border-[#3367D1] mt-4 rounded-lg overflow-x-auto">
           <div className="flex justify-end p-2">
             <input
               type="text"
-              placeholder="Q Search Car..."
+              placeholder={language === "ar" ? "ابحث عن السيارة..." : "Search Car..."}
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               className="w-full sm:w-64 px-4 py-2 rounded-lg border-transparent hover:border hover:border-[#1447E6] focus:outline-none focus:ring-2 focus:ring-[#1447E6] text-[#1447E6] placeholder-[#1447E6] transition-all duration-300"
@@ -127,30 +142,27 @@ function AddCar() {
           </div>
 
           <div className="text-[#3367D1] font-semibold text-xl sm:text-2xl ml-2 mt-2">
-            Cars List
+            {language === "ar" ? "قائمة السيارات" : "Cars List"}
           </div>
 
-          {/* Table header (desktop only) */}
           <div className="hidden sm:grid grid-cols-5 items-center text-[#3367D1] mt-5 p-3 font-medium">
-            <div>Name</div>
-            <div>Category</div>
-            <div>Price (KM)</div>
-            <div>Passengers</div>
-            <div className="text-center">Actions</div>
+            <div>{language === "ar" ? "الاسم" : "Name"}</div>
+            <div>{language === "ar" ? "الفئة" : "Category"}</div>
+            <div>{language === "ar" ? "السعر (كم)" : "Price (KM)"}</div>
+            <div>{language === "ar" ? "الركاب" : "Passengers"}</div>
+            <div className="text-center">{language === "ar" ? "الإجراءات" : "Actions"}</div>
           </div>
 
-          {/* Cars */}
           {sortedCars.map((car) => (
             <div key={car.id} className="border-t border-gray-300">
-              {/* Desktop View */}
               <div className="hidden sm:grid grid-cols-5 items-center p-3 text-[#3367D1] gap-2">
                 <div className="flex items-center gap-2">
                   <img src={car.img} alt={car.name} className="w-12 h-12 object-cover rounded-full" />
-                  <span className="font-medium">{car.name}</span>
+                  <span className="font-medium">{language === "ar" ? car.nameAr || car.name : car.name}</span>
                 </div>
-                <div>{car.category}</div>
-                <div>${car.price}</div>
-                <div>{car.passengers}</div>
+                <div>{language === "ar" ? car.categoryAr || car.category : car.category}</div>
+                <div>${toArabicNumbers(car.price)}</div>
+                <div>{toArabicNumbers(car.passengers)}</div>
                 <div className="flex gap-3 justify-center">
                   <FiEdit
                     className="cursor-pointer"
@@ -167,27 +179,26 @@ function AddCar() {
                 </div>
               </div>
 
-              {/* Mobile View */}
               <div className="grid sm:hidden p-3 gap-2 text-[#3367D1] text-sm">
                 <div className="flex items-center gap-2">
                   <img src={car.img} alt={car.name} className="w-12 h-12 object-cover rounded-full" />
-                  <span className="font-medium">{car.name}</span>
+                  <span className="font-medium">{language === "ar" ? car.nameAr || car.name : car.name}</span>
                 </div>
-                <div><span className="font-semibold">Category:</span> {car.category}</div>
-                <div><span className="font-semibold">Price:</span> ${car.price}</div>
-                <div><span className="font-semibold">Passengers:</span> {car.passengers}</div>
+                <div><span className="font-semibold">{language === "ar" ? "الفئة:" : "Category:"}</span> {language === "ar" ? car.categoryAr || car.category : car.category}</div>
+                <div><span className="font-semibold">{language === "ar" ? "السعر:" : "Price:"}</span> ${toArabicNumbers(car.price)}</div>
+                <div><span className="font-semibold">{language === "ar" ? "الركاب:" : "Passengers:"}</span> {toArabicNumbers(car.passengers)}</div>
                 <div className="flex gap-4 mt-2">
                   <button
                     onClick={() => handleEdit(car)}
                     className="flex items-center gap-1 px-3 py-1 text-xs rounded bg-blue-100 text-blue-700"
                   >
-                    <FiEdit size={14} /> Edit
+                    <FiEdit size={14} /> {language === "ar" ? "تعديل" : "Edit"}
                   </button>
                   <button
                     onClick={() => handleDelete(car.id)}
                     className="flex items-center gap-1 px-3 py-1 text-xs rounded bg-red-100 text-red-700"
                   >
-                    <FiTrash2 size={14} /> Delete
+                    <FiTrash2 size={14} /> {language === "ar" ? "حذف" : "Delete"}
                   </button>
                 </div>
               </div>
@@ -196,34 +207,49 @@ function AddCar() {
         </div>
       </div>
 
-      {/* Add/Edit Car Form (Modal) */}
       {showForm && (
         <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-50 p-4">
           <div className="bg-white rounded-xl shadow-lg p-6 w-full sm:w-[400px]">
             <h2 className="text-xl font-semibold text-[#3367D1] mb-4">
-              {editingCar ? "Edit Car" : "Add New Car"}
+              {editingCar ? (language === "ar" ? "تعديل السيارة" : "Edit Car") : (language === "ar" ? "إضافة سيارة جديدة" : "Add New Car")}
             </h2>
             <div className="space-y-3">
               <input
                 type="text"
                 name="name"
-                placeholder="Car Name"
+                placeholder={language === "ar" ? "اسم السيارة (إنجليزي)" : "Car Name"}
                 value={newCar.name}
                 onChange={handleChange}
                 className="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
               <input
                 type="text"
+                name="nameAr"
+                placeholder={language === "ar" ? "اسم السيارة (عربي)" : "Car Name (Arabic)"}
+                value={newCar.nameAr}
+                onChange={handleChange}
+                className="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+              <input
+                type="text"
                 name="category"
-                placeholder="Category"
+                placeholder={language === "ar" ? "الفئة (إنجليزي)" : "Category"}
                 value={newCar.category}
+                onChange={handleChange}
+                className="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
+              />
+              <input
+                type="text"
+                name="categoryAr"
+                placeholder={language === "ar" ? "الفئة (عربي)" : "Category (Arabic)"}
+                value={newCar.categoryAr}
                 onChange={handleChange}
                 className="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
               <input
                 type="number"
                 name="price"
-                placeholder="Price per KM"
+                placeholder={language === "ar" ? "السعر لكل كم" : "Price per KM"}
                 value={newCar.price}
                 onChange={handleChange}
                 className="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -231,7 +257,7 @@ function AddCar() {
               <input
                 type="number"
                 name="passengers"
-                placeholder="Passengers"
+                placeholder={language === "ar" ? "عدد الركاب" : "Passengers"}
                 value={newCar.passengers}
                 onChange={handleChange}
                 className="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
@@ -239,14 +265,13 @@ function AddCar() {
               <input
                 type="text"
                 name="img"
-                placeholder="Image URL"
+                placeholder={language === "ar" ? "رابط الصورة" : "Image URL"}
                 value={newCar.img}
                 onChange={handleChange}
                 className="w-full border px-3 py-2 rounded focus:outline-none focus:ring-2 focus:ring-blue-400"
               />
             </div>
 
-            {/* Buttons */}
             <div className="flex justify-end gap-3 mt-5">
               <button
                 onClick={() => {
@@ -255,13 +280,13 @@ function AddCar() {
                 }}
                 className="px-4 py-2 rounded-lg border border-gray-300 text-gray-600 hover:bg-gray-100"
               >
-                Cancel
+                {language === "ar" ? "إلغاء" : "Cancel"}
               </button>
               <button
                 onClick={handleSave}
                 className="px-4 py-2 rounded-lg bg-blue-600 text-white hover:bg-blue-700"
               >
-                {editingCar ? "Update" : "Save"}
+                {editingCar ? (language === "ar" ? "تحديث" : "Update") : (language === "ar" ? "حفظ" : "Save")}
               </button>
             </div>
           </div>

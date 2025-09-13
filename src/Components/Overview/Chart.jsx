@@ -11,6 +11,7 @@ import {
   Legend,
   ArcElement,
 } from "chart.js";
+import { useLanguage } from "../LanguageContext"; // ✅ import context
 
 // Register ChartJS components
 ChartJS.register(
@@ -25,8 +26,27 @@ ChartJS.register(
 );
 
 function Chart() {
+  const { language } = useLanguage(); // ✅ get language from context
+
+  // ✅ Translations
+  const translations = {
+    en: {
+      title: "Sales Overview",
+      salesLabel: "Sales",
+      tooltip: "Sales: $",
+      labels: ["Jul", "Sep", "Oct", "Dec", "Jan", "Feb", "Apr", "Jun"],
+    },
+    ar: {
+      title: "نظرة عامة على المبيعات",
+      salesLabel: "المبيعات",
+      tooltip: "المبيعات: $",
+      labels: ["يوليو", "سبتمبر", "أكتوبر", "ديسمبر", "يناير", "فبراير", "أبريل", "يونيو"],
+    },
+  };
+
+  const t = translations[language] || translations.en;
+
   // ---- Sales Chart Data ----
-  const salesLabels = ["Jul", "Sep", "Oct", "Dec", "Jan", "Feb", "Apr", "Jun"];
   const salesValues = [4000, 3800, 5000, 4600, 5300, 7500, 8000, 6000];
 
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -50,11 +70,17 @@ function Chart() {
     return () => clearInterval(interval);
   }, [animationSpeed]);
 
+  // Function to convert numbers to Arabic numerals
+  const numberInArabic = (num) => {
+    const arabicDigits = ["٠","١","٢","٣","٤","٥","٦","٧","٨","٩"];
+    return num.toString().split("").map(d => arabicDigits[d] ?? d).join("");
+  };
+
   const salesData = {
-    labels: salesLabels,
+    labels: t.labels, // ✅ use translated labels
     datasets: [
       {
-        label: "Sales",
+        label: t.salesLabel, // ✅ translated label
         data: salesValues.map((v, i) => (i <= currentIndex ? v : null)),
         borderColor: "#6366F1",
         backgroundColor: "#6366F1",
@@ -86,7 +112,7 @@ function Chart() {
       tooltip: {
         enabled: true,
         displayColors: false,
-        callbacks: { label: (ctx) => `Sales: $${ctx.parsed.y}` },
+        callbacks: { label: (ctx) => `${t.tooltip}${ctx.parsed.y}` }, // ✅ localized tooltip
         backgroundColor: "#000000",
         titleColor: "#ffffff",
         bodyColor: "#ffffff",
@@ -99,7 +125,11 @@ function Chart() {
     scales: {
       x: {
         grid: { color: "#e5e7eb", borderDash: [4, 4], drawBorder: false },
-        ticks: { padding: 10, color: "#6b7280", font: { weight: "bold" } },
+        ticks: {
+          padding: 10,
+          color: "#6b7280",
+          font: { weight: "bold" },
+        },
       },
       y: {
         beginAtZero: true,
@@ -108,38 +138,34 @@ function Chart() {
           stepSize: 2000,
           padding: 10,
           color: "#6b7280",
-          callback: (value) => (value === 0 ? "0" : `${value / 1000}k`),
           font: { weight: "bold" },
+          callback: (value) => {
+            if (language === "ar") {
+              return value === 0
+                ? "٠"
+                : `${numberInArabic(value / 1000)} ألف`; // Arabic format
+            } else {
+              return value === 0 ? "0" : `${value / 1000}k`;
+            }
+          },
         },
         grid: { color: "#e5e7eb", borderDash: [4, 4], drawBorder: false },
-      },
-    },
-    elements: {
-      line: { cubicInterpolationMode: "monotone", tension: 0.4 },
-      point: {
-        radius: showDots ? 6 : 0,
-        hoverRadius: 8,
-        hitRadius: 15,
-        backgroundColor: "#6366F1",
-        borderColor: "#ffffff",
-        borderWidth: 2,
       },
     },
   };
 
   return (
-    <div className="w-full flex justify-center items-center px-2 sm:px-4 md:px-6">
-      <div
-        className="w-full max-w-[900px] 
+    <div
+      className={`w-full h-full max-w-[900px] 
         border border-blue-600 rounded-2xl p-3 sm:p-4 md:p-6 
-        bg-white shadow-lg mx-auto"
-      >
-        <h1 className="font-medium text-sm sm:text-base md:text-lg lg:text-xl text-[#1447E6] mb-3 sm:mb-4 text-left">
-          Sales Overview
-        </h1>
-        <div className="relative min-h-[250px] sm:min-h-[350px] md:min-h-[450px] lg:min-h-[500px]">
-          <Line data={salesData} options={salesOptions} />
-        </div>
+        bg-white shadow-lg mx-auto flex flex-col justify-center
+        ${language === "ar" ? "rtl text-right" : "ltr text-left"}`}
+    >
+      <h1 className="font-medium text-sm sm:text-base md:text-lg lg:text-xl text-[#1447E6] mb-3 sm:mb-4">
+        {t.title}
+      </h1>
+      <div className="relative flex-1 flex items-center">
+        <Line data={salesData} options={salesOptions} />
       </div>
     </div>
   );

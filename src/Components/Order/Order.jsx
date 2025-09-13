@@ -3,15 +3,42 @@ import AOS from "aos";
 import "aos/dist/aos.css";
 import "../../App.css";
 import AddOrder from "./AddOrder";
+import { useLanguage } from "../LanguageContext"; // ✅ use global language context
 
 function Order() {
+  const { language } = useLanguage(); // ✅ get selected language
+
   useEffect(() => {
     AOS.init({
-      duration: 400, // Low duration for subtle animation
+      duration: 400,
       easing: "ease-out",
       once: false,
     });
   }, []);
+
+  // Convert numbers to Arabic numerals
+  const toArabicNumber = (num) =>
+    num.toString().replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
+
+  // Cards content in English & Arabic
+  const cards = [
+    {
+      title: language === "ar" ? "إجمالي الطلبات" : "Total Order",
+      amount: language === "ar" ? toArabicNumber(17) : "17",
+    },
+    {
+      title: language === "ar" ? "الطلبات المعلقة" : "Pending Order",
+      amount: language === "ar" ? toArabicNumber(14) : "14",
+    },
+    {
+      title: language === "ar" ? "الطلبات المكتملة" : "Completed Orders",
+      amount: language === "ar" ? toArabicNumber(2) : "2",
+    },
+    {
+      title: language === "ar" ? "إجمالي الإيرادات" : "Total Revenue",
+      amount: language === "ar" ? toArabicNumber(214017) : "214017",
+    },
+  ];
 
   // Icons
   const icons = [
@@ -89,32 +116,19 @@ function Order() {
     </svg>,
   ];
 
-  const cards = [
-    { title: "Total Order", amount: "17" },
-    { title: "Pending Order", amount: "14" },
-    { title: "Completed Orders", amount: "2" },
-    { title: "Total Revenue", amount: "214017" },
-  ];
-
   return (
     <div className="w-full px-4 sm:px-6 md:px-8 lg:ml-60 md:ml-0 lg:px-10 py-4 overflow-x-hidden">
       {/* Mobile Nav */}
-      <nav
-        className="lg:hidden relative top-10 left-0 right-0 z-50 
-        bg-white border-b border-blue-400 py-3 shadow-sm"
-      >
+      <nav className="lg:hidden relative top-10 left-0 right-0 z-50 bg-white border-b border-blue-400 py-3 shadow-sm">
         <div className="text-[#0000FF] font-semibold text-xl sm:text-2xl text-center flex justify-center items-center">
-        Order
+          {language === "ar" ? "الطلبات" : "Order"}
         </div>
       </nav>
 
       {/* Desktop Nav */}
-      <nav
-        className="hidden lg:block w-full max-w-[1052px] border-b border-blue-400 absolute top-0 left-57 
-        py-3 shadow-sm bg-white rounded-xl"
-      >
+      <nav className="hidden lg:block w-full max-w-[1052px] border-b border-blue-400 absolute top-0 left-57 py-3 shadow-sm bg-white rounded-xl">
         <div className="text-[#0000FF] font-semibold ml-5 text-2xl">
-          Order
+          {language === "ar" ? "الطلبات" : "Order"}
         </div>
       </nav>
 

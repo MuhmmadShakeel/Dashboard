@@ -7,17 +7,26 @@ import {
   Legend,
   ArcElement,
 } from "chart.js";
+import { useLanguage } from "../LanguageContext"; // ✅ correct relative path
 
 // Register chart.js components
 ChartJS.register(Title, Tooltip, Legend, ArcElement);
 
 function Sales1() {
+  const { language } = useLanguage(); // ✅ get language state
+
+  // Labels (English / Arabic)
+  const labels =
+    language === "ar"
+      ? ["هوندا سيتي", "هوندا سيفيك", "برادو", "لامبورغيني", "بوجاتي"]
+      : ["Honda City", "Honda Civic", "Prado", "Lamborghini", "Bugatti"];
+
   // Chart Data
   const carData = {
-    labels: ["Honda City", "Honda Civic", "Prado", "Lamborghini", "Bugatti"],
+    labels,
     datasets: [
       {
-        label: "Car Distribution",
+        label: language === "ar" ? "توزيع السيارات" : "Car Distribution",
         data: [20, 20, 20, 20, 20],
         backgroundColor: [
           "#6366F1", // Blue
@@ -33,27 +42,12 @@ function Sales1() {
     ],
   };
 
-  // Custom plugin to adjust legend position
-  const legendPositionPlugin = {
-    id: "legendPosition",
-    beforeInit(chart) {
-      const originalFit = chart.legend.fit;
-      chart.legend.fit = function fit() {
-        originalFit.bind(chart.legend)();
-        this.height += 50; // Add 50px extra height for legend
-      };
-    },
-  };
-
   // Chart Options
   const carOptions = {
     responsive: true,
     maintainAspectRatio: false,
     layout: {
-      padding: {
-        top: 20,
-        bottom: 20,
-      },
+      padding: { top: 20, bottom: 20 },
     },
     animation: {
       animateRotate: true,
@@ -66,8 +60,6 @@ function Sales1() {
         position: "bottom",
         align: "center",
         labels: {
-          color: (ctx) =>
-            ctx.chart.data.datasets[0].backgroundColor[ctx.index],
           usePointStyle: true,
           pointStyle: "rect",
           boxWidth: 12,
@@ -78,20 +70,12 @@ function Sales1() {
             weight: "bold",
             family: "'Inter', sans-serif",
           },
-          generateLabels: (chart) =>
-            chart.data.labels.map((label, i) => ({
-              text: label,
-              fillStyle: chart.data.datasets[0].backgroundColor[i],
-              strokeStyle: chart.data.datasets[0].backgroundColor[i],
-              hidden: false,
-              index: i,
-            })),
         },
-        onClick: () => {},
       },
       tooltip: {
         callbacks: {
-          label: (ctx) => `${ctx.label}: ${ctx.raw}%`,
+          label: (ctx) =>
+            `${ctx.label}: ${ctx.raw}%`,
         },
       },
     },
@@ -104,22 +88,17 @@ function Sales1() {
   };
 
   return (
-    <>
-      <div className="flex justify-end mt-[12px] ml-[50px]">
-        <div className="border border-blue-600 h-[500px] w-[450px] rounded-2xl p-4 bg-white">
-          <h1 className="font-medium text-[19px] text-[#1447E6] mb-4 text-left">
-Sales by Category
-          </h1>
-          <div style={{ height: "270px" }}>
-            <Pie
-              data={carData}
-              options={carOptions}
-              plugins={[legendPositionPlugin]}
-            />
-          </div>
-        </div>
+    <div
+      className="border border-blue-600 rounded-2xl p-4 bg-white shadow-lg h-full w-[400px]"
+      dir={language === "ar" ? "rtl" : "ltr"} // ✅ Right-to-left for Arabic
+    >
+      <h1 className="font-medium text-[19px] text-[#1447E6] mb-4 text-left">
+        {language === "ar" ? "المبيعات حسب الفئة" : "Sales by Category"}
+      </h1>
+      <div style={{ height: "270px" }}>
+        <Pie data={carData} options={carOptions} />
       </div>
-    </>
+    </div>
   );
 }
 

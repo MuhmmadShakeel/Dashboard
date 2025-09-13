@@ -1,5 +1,4 @@
 import React, { useEffect, useState } from "react";
-import { Line, Pie } from "react-chartjs-2";
 import {
   Chart as ChartJS,
   CategoryScale,
@@ -9,10 +8,10 @@ import {
   Title,
   Tooltip,
   Legend,
-  ArcElement
 } from "chart.js";
+import { Line } from "react-chartjs-2";
+import { useLanguage } from "../LanguageContext";
 
-// Register ChartJS components
 ChartJS.register(
   CategoryScale,
   LinearScale,
@@ -20,131 +19,84 @@ ChartJS.register(
   LineElement,
   Title,
   Tooltip,
-  Legend,
-  ArcElement
+  Legend
 );
 
 function Sales0() {
-  // ---- Sales Chart Data ----
-  const salesLabels = ["Jul", "Sep", "Oct", "Dec", "Jan", "Feb", "Apr", "Jun"];
-  const salesValues = [4000, 3800, 5000, 4600, 5300, 7500, 8000, 6000];
-
-  const [currentIndex, setCurrentIndex] = useState(0);
-  const [showDots, setShowDots] = useState(false);
-  const [animationSpeed, setAnimationSpeed] = useState(800);
+  const { language } = useLanguage();
+  const [chartData, setChartData] = useState({});
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      setCurrentIndex((prev) => {
-        if (prev < salesValues.length - 1) {
-          setAnimationSpeed((prevSpeed) => Math.max(prevSpeed * 0.8, 100));
-          return prev + 1;
-        } else {
-          clearInterval(interval);
-          setShowDots(true);
-          return prev;
-        }
-      });
-    }, animationSpeed);
+    // Labels in English and Arabic
+    const labelsEn = ["January", "February", "March", "April", "May", "June"];
+    const labelsAr = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو"];
 
-    return () => clearInterval(interval);
-  }, [animationSpeed]);
+    setChartData({
+      labels: language === "ar" ? labelsAr : labelsEn,
+      datasets: [
+        {
+          label: language === "ar" ? "المبيعات الشهرية" : "Monthly Sales",
+          data: [65, 59, 80, 81, 56, 55],
+          fill: false,
+          borderColor: "rgba(75,192,192,1)",
+          tension: 0.1,
+        },
+      ],
+    });
+  }, [language]); // update labels when language changes
 
-  const salesData = {
-    labels: salesLabels,
-    datasets: [
-      {
-        label: "Sales",
-        data: salesValues.map((v, i) => (i <= currentIndex ? v : null)),
-        borderColor: "#6366F1",
-        backgroundColor: "#6366F1",
-        pointBackgroundColor: "#6366F1",
-        pointBorderColor: "#ffffff",
-        pointBorderWidth: 2,
-        pointRadius: showDots ? 6 : 0,
-        pointHoverRadius: 8,
-        pointHoverBorderWidth: 3,
-        fill: false,
-        tension: 0.4,
-        borderWidth: 3,
-        borderCapStyle: "round",
-        borderJoinStyle: "round",
-        pointStyle: "circle",
-        pointHitRadius: 15,
-        pointHoverBackgroundColor: "#4F46E5"
-      }
-    ]
-  };
-
-  const salesOptions = {
+  const options = {
     responsive: true,
-    maintainAspectRatio: false,
-    animation: { duration: 0 },
-    interaction: { intersect: false, mode: "index" },
     plugins: {
-      legend: { display: false },
-      tooltip: {
-        enabled: true,
-        displayColors: false,
-        callbacks: { label: (ctx) => `Sales: $${ctx.parsed.y}` },
-        backgroundColor: "#000000",
-        titleColor: "#ffffff",
-        bodyColor: "#ffffff",
-        borderColor: "#6366F1",
-        borderWidth: 1,
-        padding: 12,
-        bodyFont: { size: 14, weight: "bold" }
-      }
+      legend: {
+        position: "top",
+        labels: {
+          font: {
+            size: 14,
+          },
+        },
+      },
+      title: {
+        display: true,
+        text: language === "ar" ? "إحصائيات المبيعات" : "Sales Statistics",
+        font: {
+          size: 18,
+        },
+      },
     },
     scales: {
       x: {
-        grid: { color: "#e5e7eb", borderDash: [4, 4], drawBorder: false },
-        ticks: { padding: 10, color: "#6b7280", font: { weight: "bold" } }
+        title: {
+          display: true,
+          text: language === "ar" ? "الأشهر" : "Months",
+          font: {
+            size: 14,
+          },
+        },
       },
       y: {
-        beginAtZero: true,
-        max: 8000,
-        ticks: {
-          stepSize: 2000,
-          padding: 10,
-          color: "#6b7280",
-          callback: (value) => (value === 0 ? "0" : `${value / 1000}k`),
-          font: { weight: "bold" }
+        title: {
+          display: true,
+          text: language === "ar" ? "عدد المبيعات" : "Number of Sales",
+          font: {
+            size: 14,
+          },
         },
-        grid: { color: "#e5e7eb", borderDash: [4, 4], drawBorder: false }
-      }
+        beginAtZero: true,
+      },
     },
-    elements: {
-      line: { cubicInterpolationMode: "monotone", tension: 0.4 },
-      point: {
-        radius: showDots ? 6 : 0,
-        hoverRadius: 8,
-        hitRadius: 15,
-        backgroundColor: "#6366F1",
-        borderColor: "#ffffff",
-        borderWidth: 2
-      }
-    }
   };
 
-  // ---- Pie Chart Data ----
- 
-
   return (
-    <div className="flex gap-10 p-4">
-      {/* Sales Overview Chart */}
-      <div className="border border-blue-600 h-[500px] w-[950px] rounded-2xl p-4 bg-white shadow-lg">
-        <h1 className="font-medium text-[19px] text-[#1447E6] mb-4 text-left">
-          Sales Overview
-        </h1>
-        <div style={{ height: "420px" }}>
-          <Line data={salesData} options={salesOptions} />
-        </div>
+    <div className="p-6">
+      <div className="bg-white rounded-2xl shadow-md p-6">
+        {chartData.labels ? (
+          <Line data={chartData} options={options} />
+        ) : (
+          <p>{language === "ar" ? "جار التحميل..." : "Loading..."}</p>
+        )}
       </div>
-
-      {/* Car Distribution Chart */}
-     
-      </div>
+    </div>
   );
 }
 
